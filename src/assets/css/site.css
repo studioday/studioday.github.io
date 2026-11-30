@@ -130,7 +130,8 @@ html[data-intro] .page-creative .hero-card, html[data-intro] .site-header { view
   display: flex; align-items: center; justify-content: space-between; pointer-events: none;
 }
 .site-header > * { pointer-events: auto; }
-.logo { display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }
+.logo { position: relative; display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }
+.logo::before { content: ""; position: absolute; inset: -14px -10px; } /* 44px tap target without moving the wordmark */
 .logo__studio { font: 900 13px/1 var(--f-display); text-transform: uppercase; letter-spacing: -0.03em; }
 .logo__day { font: italic 400 19px/1 var(--f-serif); text-transform: lowercase; }
 .back-button {
@@ -1046,11 +1047,12 @@ body:not(.page-home):not(.page-creative) .site-footer {
 .key-hit--down { left: 20%; top: 80.9%; width: 6.2%; height: 4.1%; border-radius: 4px; }
 .key-hit--left { left: 13.8%; top: 76.8%; width: 6.2%; height: 4.1%; border-radius: 4px; }
 .key-hit--right { left: 26.2%; top: 76.8%; width: 6.2%; height: 4.1%; border-radius: 4px; }
-.key-hit--up::before, .key-hit--down::before, .key-hit--left::before, .key-hit--right::before { inset: -15%; }
+.key-hit--up::before, .key-hit--down::before, .key-hit--left::before, .key-hit--right::before { inset: -30%; }
 .key-hit--a { left: 78.2%; top: 74.9%; width: 8.4%; height: 5.6%; }
 .key-hit--b { left: 70%; top: 80.1%; width: 8.4%; height: 5.6%; }
 .key-hit--select { left: 37%; top: 87.9%; width: 10.4%; height: 2%; border-radius: 999px; }
 .key-hit--start { left: 52.6%; top: 87.9%; width: 10.4%; height: 2%; border-radius: 999px; }
+.key-hit--select::before, .key-hit--start::before { inset: -160% -8% -260%; } /* pill plus its label underneath */
 .console-svg .key { transform-box: fill-box; transform-origin: center; transition: transform 0.12s var(--ease-out), filter 0.12s var(--ease-out); }
 .console-svg .key.is-down { transform: translateY(5px) scale(0.94); filter: brightness(0.8); }
 
@@ -1121,4 +1123,14 @@ body:not(.page-home):not(.page-creative) .site-footer {
   .sound__bars i, .queue__bar i, .tech-glow__orb--track::after { animation: none !important; }
   .folder__sheet { transition-delay: 0s !important; }
   .typewriter__cursor { animation: none; opacity: 0; }
+}
+
+/* Tech hero copy clears the fixed logo: it fades out as it scrolls up under the header instead of overlapping it */
+@supports (animation-timeline: view()) {
+  /* root scroll timeline (an overflow-hidden ancestor stops view() from progressing); ranges = scroll where each block's top meets the header */
+  .tech-intro, .tech-now { animation: clear-header var(--ease-out) both; animation-timeline: scroll(root); }
+  .tech-intro { animation-range: 0px 140px; animation-timing-function: var(--ease-spring); }
+  .tech-now { animation-range: calc(92px + clamp(64px, 12vw, 184px) * 0.9 + 70px - 150px) calc(92px + clamp(64px, 12vw, 184px) * 0.9 + 70px - 50px); }
+  @keyframes clear-header { to { opacity: 0; translate: 0 -12px; } }
+  @media (prefers-reduced-motion: reduce) { @keyframes clear-header { to { opacity: 0; } } }
 }
